@@ -85,8 +85,11 @@ async function connectFacebook(token){
   const miss=d.scopes?need.filter(x=>!d.scopes.includes(x)):[];
   if(miss.length)throw new Error('Mã thiếu quyền '+miss.join(', ')+'. Hãy thêm quyền rồi tạo lại mã.');
   const short=d.expires_at>0&&d.expires_at*1000-Date.now()<3*DAY;
-  if(d.type==='PAGE'){const p=await graph('me',{fields:'id,name'},token);return[{id:p.id,name:p.name,token,short}]}
-  const L=(await graph('me/accounts',{fields:'id,name,access_token',limit:100},token)).data||[];
+  const page=async()=>{const p=await graph('me',{fields:'id,name'},token);return[{id:p.id,name:p.name,token,short}]};
+  if(d.type==='PAGE')return page();
+  const a=await graph('me/accounts',{fields:'id,name,access_token',limit:100},token).catch(e=>{if(e.code===100)return null;throw e});
+  if(!a)return page(); // mã của Trang không có mục accounts
+  const L=a.data||[];
   if(!L.length)throw new Error('Mã này chưa thấy Trang nào. Khi tạo mã, hãy chọn Trang của bạn trong cửa sổ Facebook.');
   return L.map(p=>({id:p.id,name:p.name,token:p.access_token,short}));
 }
@@ -118,6 +121,7 @@ async function facebook(){
   const [me,v,add,del,posts,reels]=await Promise.all([graph(page,{fields:'name,followers_count'}),insight('page_media_view'),
     insight('page_daily_follows_unique').catch(quiet),insight('page_daily_unfollows_unique').catch(quiet),fbPosts().catch(quiet),fbReels().catch(quiet)]);
   if(!fb||fb.id!==page)return;
+  if(!Object.keys(v).length&&fbso&&fbso.daily.length)throw new Error('Facebook không trả số liệu nữa, có thể quyền đã hết. Hãy lấy mã mới rồi dán lại trong Cài đặt. App đang hiện số cũ.');
   const all=posts||[];
   (reels||[]).forEach(x=>{const p=all.find(y=>y.id===x.id||y.u.includes('/reel/'+x.vid));if(!p)all.push(x);else{p.k='reel';p.v=p.v||x.v;p.n=p.n||x.n;p.l=p.l||x.l}});
   all.forEach(x=>{delete x.vid;x.n=x.n||'Bài không có chữ'});
@@ -190,7 +194,7 @@ function draw(){
   $('nav').hidden=$('go').hidden=!kenh;$('name').textContent=kenh?kenh.name:'Báo cáo kênh';
   $('setup').textContent=kenh?'Cài đặt':'Nối kênh YouTube của bạn';$('fbbox').hidden=!kenh;
   $('home').hidden=!(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone);
-  $('fbst').textContent=!fb?'Chưa nối. Dán mã truy cập để xem số liệu Trang của bạn.':'Đang nối Trang '+fb.name+'.'+(fb.short?' Mã này chỉ dùng được vài giờ. Hãy bấm Extend Access Token trong trang Debugger rồi dán mã mới.':' Đổi mật khẩu Facebook thì phải lấy mã mới.');
+  $('fbst').textContent=!fb?'Chưa nối. Dán mã truy cập để xem số liệu Trang của bạn.':'Đang nối Trang '+fb.name+'.'+(fb.short?' Mã này chỉ dùng được vài giờ. Hãy bấm Extend Access Token trong trang Debugger rồi dán mã mới.':' Cần lấy mã mới nếu bạn đổi mật khẩu Facebook, gỡ ứng dụng Meta, hoặc không mở app quá 90 ngày.');
   $('fboff').hidden=!fb;
   if(!kenh)return;
   seg('plat');seg('plat2');
@@ -205,7 +209,7 @@ function draw(){
   $('find').textContent=s||yt?title(s,7):'Facebook chưa có số liệu lượt xem';
   $('body1').innerHTML=(s?'<div class="read" id="read"></div><svg id="chart" role="img" aria-label="Biểu đồ lượt xem mỗi ngày"></svg>'
       :yt?'<div class="note"><b>Hôm nay là ngày đầu app ghi số</b><p>YouTube chỉ cho biết tổng lượt xem hiện tại. Từ lần mở tiếp theo vào ngày khác, app sẽ tính được lượt xem tăng thêm và vẽ biểu đồ.</p></div>'
-      :'<div class="note"><p>Facebook chỉ trả số liệu theo ngày cho Trang có từ 100 lượt thích trở lên. Trang mới đạt mức này có thể phải chờ thêm một ngày.</p></div>')
+      :'<div class="note"><p>Facebook chỉ trả số liệu theo ngày cho Trang có từ 100 lượt thích trở lên. Nếu Trang đã đủ, hãy thử lấy mã mới rồi dán lại trong Cài đặt.</p></div>')
     +'<div class="nums">'
     +(s?'<div><b>'+(yt?sign(s.v):n(s.v))+'</b><span>lượt xem, '+dm(s.from)+' đến '+dm(s.to)+'</span>'+(s.pct==null?'':'<br><span class="'+(s.pct<0?'down':'up')+'">'+sign(s.pct)+'% so với 7 ngày trước</span>')+'</div>':'')
     +(fol==null?'':'<div><b>'+(hide?'Đang ẩn':n(fol))+'</b><span>người '+(yt?'đăng ký':'theo dõi')+'</span>'+(s&&!hide&&s.s!=null?'<br><span class="'+(s.s<0?'down':'up')+'">'+sign(s.s)+(s.full?' trong 7 ngày':' từ '+dm(s.from))+'</span>':'')+'</div>')
