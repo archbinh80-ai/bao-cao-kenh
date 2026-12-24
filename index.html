@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;connect-src https://www.googleapis.com;manifest-src 'self';base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;connect-src https://www.googleapis.com https://graph.facebook.com;manifest-src 'self';base-uri 'none';form-action 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Báo cáo">
@@ -12,15 +12,16 @@
 <meta name="theme-color" content="#1c1512" media="(prefers-color-scheme:dark)">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=2">
 </head><body>
 <header><b id="name">Báo cáo kênh</b><button id="go" class="link" hidden>Cập nhật</button></header>
 <main>
 <div id="msg" role="status"></div>
-<section id="s-hom-nay" hidden><h1 id="find"></h1><div id="body1"></div></section>
+<section id="s-hom-nay" hidden><h1 id="find"></h1><div class="seg" id="plat"></div><div id="body1"></div></section>
 <section id="s-video" hidden>
-  <h1>Video nào kéo người xem?</h1>
-  <select id="sort" aria-label="Sắp xếp video"><option value="t">Mới nhất ▾</option><option value="v">Nhiều lượt xem nhất ▾</option><option value="r">Nhiều lượt xem mỗi ngày nhất ▾</option></select>
+  <h1>Bài nào kéo người xem?</h1>
+  <div class="seg" id="plat2"></div>
+  <select id="sort" aria-label="Sắp xếp"><option value="t">Mới nhất ▾</option><option value="v">Nhiều lượt xem nhất ▾</option><option value="r">Nhiều lượt xem mỗi ngày nhất ▾</option></select>
   <div id="body2"></div>
 </section>
 <section id="s-bao-cao" hidden>
@@ -40,12 +41,23 @@
     <button class="main" id="ok">Lưu và lấy số liệu</button>
     <p class="mut">Khóa chỉ lưu trên máy này và chỉ gửi tới Google khi lấy số liệu.</p>
   </form>
-  <h2>Sao lưu lịch sử</h2>
+  <div id="fbbox">
+    <h2>Facebook</h2>
+    <p id="fbst"></p>
+    <form id="fbform">
+      <label for="fbkey">Mã truy cập Facebook (Access Token)</label>
+      <input id="fbkey" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Dán mã bắt đầu bằng EAA">
+      <div class="acts"><button class="main" id="fbok">Nối Facebook</button><button type="button" id="fboff" hidden>Ngắt Facebook</button></div>
+      <div class="acts" id="fbpick"></div>
+      <p class="mut">Mã chỉ lưu trên máy này và chỉ gửi tới Facebook khi lấy số liệu.</p>
+    </form>
+  </div>
+  <h2>Sao lưu lịch sử YouTube</h2>
   <p class="mut">Xóa biểu tượng app là mất lịch sử. Bản sao lưu là một đoạn chữ, không chứa khóa; bạn cất vào Ghi chú rồi dán lại khi cần.</p>
   <textarea id="bak" rows="3" aria-label="Đoạn sao lưu" placeholder="Dán đoạn sao lưu vào đây"></textarea>
   <div class="acts"><button id="bakin">Nạp đoạn đã dán</button><button id="bakout">Chép bản sao lưu</button></div>
 </section>
 </main>
 <nav id="nav" hidden><a href="#hom-nay">Hôm nay</a><a href="#video">Video</a><a href="#bao-cao">Báo cáo</a><a href="#cai-dat">Cài đặt</a></nav>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body></html>
