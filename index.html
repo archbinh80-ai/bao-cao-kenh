@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>Báo cáo kênh</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;connect-src https://www.googleapis.com;manifest-src 'self';base-uri 'none';form-action 'none'">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Báo cáo">
+<meta name="theme-color" content="#ffe3dc" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#1c1512" media="(prefers-color-scheme:dark)">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css">
+</head><body>
+<header><b id="name">Báo cáo kênh</b><button id="go" class="link" hidden>Cập nhật</button></header>
+<main>
+<div id="msg" role="status"></div>
+<section id="s-hom-nay" hidden><h1 id="find"></h1><div id="body1"></div></section>
+<section id="s-video" hidden>
+  <h1>Video nào kéo người xem?</h1>
+  <select id="sort" aria-label="Sắp xếp video"><option value="t">Mới nhất ▾</option><option value="v">Nhiều lượt xem nhất ▾</option><option value="r">Nhiều lượt xem mỗi ngày nhất ▾</option></select>
+  <div id="body2"></div>
+</section>
+<section id="s-bao-cao" hidden>
+  <h1>Ảnh báo cáo để gửi</h1>
+  <div class="seg" id="per"></div>
+  <img id="shot" alt="Ảnh báo cáo">
+  <div class="acts"><button class="main" id="save">Lưu hoặc chia sẻ ảnh</button><button id="copy">Chép nội dung chữ</button></div>
+</section>
+<section id="s-cai-dat" hidden>
+  <h1 id="setup">Cài đặt</h1>
+  <div class="note" id="home" hidden><b>Thêm vào màn hình chính trước</b><p>Bấm nút Chia sẻ của Safari, chọn “Thêm vào MH chính”, rồi mở app từ biểu tượng mới. Khóa và lịch sử nhập ở Safari sẽ không tự chuyển sang biểu tượng đó.</p></div>
+  <form id="form">
+    <label for="key">Khóa YouTube (API key)</label>
+    <input id="key" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Dán khóa bắt đầu bằng AIza">
+    <label for="chan">Kênh YouTube</label>
+    <input id="chan" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="@tenkenh hoặc link kênh">
+    <button class="main" id="ok">Lưu và lấy số liệu</button>
+    <p class="mut">Khóa chỉ lưu trên máy này và chỉ gửi tới Google khi lấy số liệu.</p>
+  </form>
+  <h2>Sao lưu lịch sử</h2>
+  <p class="mut">Xóa biểu tượng app là mất lịch sử. Bản sao lưu là một đoạn chữ, không chứa khóa; bạn cất vào Ghi chú rồi dán lại khi cần.</p>
+  <textarea id="bak" rows="3" aria-label="Đoạn sao lưu" placeholder="Dán đoạn sao lưu vào đây"></textarea>
+  <div class="acts"><button id="bakin">Nạp đoạn đã dán</button><button id="bakout">Chép bản sao lưu</button></div>
+</section>
+</main>
+<nav id="nav" hidden><a href="#hom-nay">Hôm nay</a><a href="#video">Video</a><a href="#bao-cao">Báo cáo</a><a href="#cai-dat">Cài đặt</a></nav>
+<script src="app.js"></script>
+</body></html>
