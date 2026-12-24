@@ -79,7 +79,15 @@ async function graph(path,q,token){
     :'Facebook báo lỗi: '+(e.message||r.status));
   x.code=e.code;throw x;
 }
-async function connectFacebook(token){
+function pageRef(s){ // ID, tên người dùng hoặc link của Trang
+  s=s.trim();if(!s)return'';
+  const id=s.match(/[?&]id=(\d+)/)||s.match(/^(\d+)$/);if(id)return id[1];
+  const u=s.replace(/^https?:\/\//,'').replace(/^(?:[\w-]+\.)*(?:facebook|fb)\.com\//,'').replace(/^(?:p|pages)\//,'').split(/[?#]/)[0].split('/').filter(Boolean),n=u.find(x=>/^\d{8,}$/.test(x))||u[0]||'';
+  const tail=n.match(/-(\d{8,})$/);if(tail)return tail[1];
+  if(!/^[\w.]+$/.test(n)||n==='share')throw new Error('Chưa nhận ra Trang. Hãy nhập ID của Trang, là một dãy số.');
+  return n;
+}
+async function connectFacebook(token,ref){
   const need=['pages_show_list','pages_read_engagement','read_insights'];
   const d=await graph('debug_token',{input_token:token},token).then(x=>x.data||{},e=>{if(e.code===190)throw e;return{}});
   const miss=d.scopes?need.filter(x=>!d.scopes.includes(x)):[];
@@ -89,9 +97,25 @@ async function connectFacebook(token){
   if(d.type==='PAGE')return page();
   const a=await graph('me/accounts',{fields:'id,name,access_token',limit:100},token).catch(e=>{if(e.code===100)return null;throw e});
   if(!a)return page(); // mã của Trang không có mục accounts
-  const L=a.data||[];
-  if(!L.length)throw new Error('Mã này chưa thấy Trang nào. Khi tạo mã, hãy chọn Trang của bạn trong cửa sổ Facebook.');
-  return L.map(p=>({id:p.id,name:p.name,token:p.access_token,short}));
+  const F='id,name,access_token',m={},add=x=>{if(x&&x.id&&x.access_token&&!m[x.id])m[x.id]={id:x.id,name:x.name,token:x.access_token,short}},none=()=>null;
+  if(ref){
+    const p=await graph(encodeURIComponent(ref),{fields:F},token).catch(e=>{if(e.code===190)throw e;return null});
+    add(p);
+    if(!p||!p.access_token)throw new Error('Facebook không cho mã này mở Trang '+(p&&p.name||ref)+'. Hãy tạo lại mã, thêm quyền business_management và chọn đúng Trang trong cửa sổ Facebook.');
+    return Object.values(m);
+  }
+  (a.data||[]).forEach(add);
+  // Trang thuộc tài khoản doanh nghiệp thường không có trong me/accounts
+  const ids=[...new Set([].concat(...(d.granular_scopes||[]).filter(x=>/^pages_|^read_insights$/.test(x.scope)).map(x=>x.target_ids||[])))].filter(x=>!m[x]).slice(0,30);
+  (await Promise.all(ids.map(x=>graph(x,{fields:F},token).catch(none)))).forEach(add);
+  if((d.scopes||[]).includes('business_management')){
+    const B=((await graph('me/businesses',{fields:'id',limit:25},token).catch(none))||{}).data||[];
+    const R=await Promise.all([].concat(...B.map(b=>['owned_pages','client_pages'].map(e=>graph(b.id+'/'+e,{fields:F,limit:100},token).catch(none)))));
+    R.forEach(x=>((x&&x.data)||[]).forEach(add));
+  }
+  const L=Object.values(m);
+  if(!L.length)throw new Error('Mã này chưa thấy Trang nào. Khi tạo mã, hãy chọn Trang của bạn trong cửa sổ Facebook, hoặc nhập ID Trang vào ô ID.');
+  return L;
 }
 // Facebook chốt ngày theo giờ California; end_time là lúc hết ngày đó
 const fbDay=t=>{const d=new Date(new Date(t.replace(/([+-]\d\d)(\d\d)$/,'$1:$2'))-DAY);return +new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())};
@@ -268,15 +292,15 @@ $('form').onsubmit=async e=>{
   let q;try{q=channelQuery($('chan').value)}catch(x){key=old;return say(x.message)}
   if(await refresh(q)){store('khoa',key);$('chan').value=kenh.id;location.hash='#hom-nay';route()}else key=old;
 };
-const useFb=async p=>{fb=p;fbso=null;store('fb',fb);store('fbso',null);$('fbpick').innerHTML='';$('fbkey').value='';
+const useFb=async p=>{fb=p;fbso=null;store('fb',fb);store('fbso',null);$('fbpick').innerHTML='';$('fbkey').value=$('fbid').value='';
   if(await refresh(),!fbso)return;cur='fb';store('nen',cur);location.hash='#hom-nay';route()};
 $('fbform').onsubmit=async e=>{
   e.preventDefault();if(busy)return;const t=$('fbkey').value.replace(/\s+/g,'');if(!t)return say('Hãy dán mã Facebook trước.');
   $('fbok').disabled=true;say('Đang kiểm tra mã…');
   try{
-    const L=await connectFacebook(t);
-    if(L.length===1)return await useFb(L[0]);
-    say('');$('fbpick').innerHTML='<p>Chọn Trang muốn xem:</p>'+L.map((p,i)=>'<button type="button" data-i="'+i+'">'+esc(p.name)+'</button>').join('');
+    const ref=pageRef($('fbid').value),L=await connectFacebook(t,ref);
+    if(L.length===1&&(ref||!fb))return await useFb(L[0]);
+    say('');$('fbpick').innerHTML='<p>Chọn Trang muốn xem. Nếu thiếu Trang, nhập ID Trang ở ô trên rồi bấm lại Nối Facebook.</p>'+L.map((p,i)=>'<button type="button" data-i="'+i+'">'+esc(p.name)+'</button>').join('');
     $('fbpick').onclick=e=>{const b=e.target.closest('button');if(b)useFb(L[b.dataset.i])};
   }catch(x){say(x.message)}finally{$('fbok').disabled=busy}
 };

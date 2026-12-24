@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#1c1512" media="(prefers-color-scheme:dark)">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="app.css?v=2">
+<link rel="stylesheet" href="app.css?v=4">
 </head><body>
 <header><b id="name">Báo cáo kênh</b><button id="go" class="link" hidden>Cập nhật</button></header>
 <main>
@@ -47,6 +47,8 @@
     <form id="fbform">
       <label for="fbkey">Mã truy cập Facebook (Access Token)</label>
       <input id="fbkey" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Dán mã bắt đầu bằng EAA">
+      <label for="fbid">ID hoặc link Trang (không bắt buộc)</label>
+      <input id="fbid" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Chỉ cần khi danh sách thiếu Trang">
       <div class="acts"><button class="main" id="fbok">Nối Facebook</button><button type="button" id="fboff" hidden>Ngắt Facebook</button></div>
       <div class="acts" id="fbpick"></div>
       <p class="mut">Mã chỉ lưu trên máy này và chỉ gửi tới Facebook khi lấy số liệu.</p>
@@ -59,5 +61,5 @@
 </section>
 </main>
 <nav id="nav" hidden><a href="#hom-nay">Hôm nay</a><a href="#video">Video</a><a href="#bao-cao">Báo cáo</a><a href="#cai-dat">Cài đặt</a></nav>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body></html>

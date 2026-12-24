@@ -11,6 +11,7 @@ h2{font-size:20px;line-height:1.2;font-weight:800;margin:28px 0 8px}
 p{margin:8px 0;max-width:64ch}.mut{color:var(--mut);font-size:14px}
 button,select,input,textarea{font:inherit;color:inherit;min-height:46px;border-radius:6px;border:1.5px solid var(--ink);background:transparent;padding:8px 14px}
 button{cursor:pointer}input,textarea{display:block;width:100%;background:var(--pan);border-color:var(--mut)}
+#key:not(:placeholder-shown),#fbkey:not(:placeholder-shown){-webkit-text-security:disc}
 ::placeholder{color:var(--mut);opacity:1}
 label{display:block;font-weight:600;margin:16px 0 6px}#ok{margin-top:18px}
 select{-webkit-appearance:none;appearance:none}
